@@ -22,7 +22,7 @@ Der Webserver ist nginx. Er liefert die Webseiten aus und leitet Anfragen an das
 
 | Angabe | Wert |
 |---|---|
-| Basis-Image | `docker.io/nginxinc/nginx-unprivileged:alpine` (nginx ohne root-Rechte) |
+| Basis-Image | `docker.io/nginx/nginx:alpine` |
 | Webseiten | `index.html`, `vote.html`, `result.html`, `app.js`, `style.css` gehören nach `/usr/share/nginx/html/` |
 | Konfiguration | `nginx.conf` ersetzt die Standardkonfiguration `/etc/nginx/conf.d/default.conf` |
 | Port | `8080` |
@@ -31,6 +31,7 @@ Die `nginx.conf`
 
 - leitet alle Anfragen an `/api/` an **`http://backend:8000`** weiter, das Backend muss also unter dem Namen `backend` erreichbar sein,
 - enthält die Einstellungen, die die Live-Updates (Server-Sent Events) benötigen.
+- funktioniert unverändert auch mit dem Image `docker.io/nginxinc/nginx-unprivileged:alpine`. Es betreibt nginx ohne root-Rechte und verwendet dieselben Pfade.
 
 nginx löst den Namen `backend` beim Start auf und beendet sich, wenn das nicht gelingt.
 
