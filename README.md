@@ -18,31 +18,47 @@ Browser ──> nginx (Webseiten, /api/ weiterleiten) ──> Backend ──> Re
 
 ### Frontend
 
-- Statische Dateien: `index.html` (Abstimmung anlegen, Übersicht), `vote.html` (abstimmen), `result.html` (Ergebnis mit QR-Code), `app.js`, `style.css`.
-- `nginx.conf` ist eine Konfiguration für einen `server`-Block. Sie
-  - lauscht auf Port **8080**,
-  - liefert die Dateien aus `/usr/share/nginx/html` aus,
-  - leitet alle Anfragen an `/api/` an **`http://backend:8000`** weiter und
-  - enthält die Einstellungen, die die Live-Updates (Server-Sent Events) benötigen.
+Der Webserver ist nginx. Er liefert die Webseiten aus und leitet Anfragen an das Backend weiter.
+
+| Angabe | Wert |
+|---|---|
+| Basis-Image | `docker.io/nginxinc/nginx-unprivileged:alpine` (nginx ohne root-Rechte) |
+| Webseiten | `index.html`, `vote.html`, `result.html`, `app.js`, `style.css` gehören nach `/usr/share/nginx/html/` |
+| Konfiguration | `nginx.conf` ersetzt die Standardkonfiguration `/etc/nginx/conf.d/default.conf` |
+| Port | `8080` |
+
+Die `nginx.conf`
+
+- leitet alle Anfragen an `/api/` an **`http://backend:8000`** weiter, das Backend muss also unter dem Namen `backend` erreichbar sein,
+- enthält die Einstellungen, die die Live-Updates (Server-Sent Events) benötigen.
+
+nginx löst den Namen `backend` beim Start auf und beendet sich, wenn das nicht gelingt.
 
 ### Backend
 
-- `app.py` mit den Abhängigkeiten in `requirements.txt` (Python 3.13).
-- Start: `python app.py`. Der Server lauscht auf allen Schnittstellen.
-- Konfiguration über Umgebungsvariablen:
+Das Backend ist eine Python-Anwendung.
+
+| Angabe | Wert |
+|---|---|
+| Basis-Image | `docker.io/library/python:3.13-slim` |
+| Abhängigkeiten | in `requirements.txt`, Installation mit `pip install --no-cache-dir -r requirements.txt` |
+| Programm | `app.py` |
+| Start | `python app.py` (lauscht auf allen Schnittstellen) |
+| Port | `8000` |
+
+Konfiguration über Umgebungsvariablen:
 
 | Variable | Bedeutung | Standard |
 |---|---|---|
 | `REDIS_URL` | Adresse von Redis | `redis://localhost:6379/0` |
 | `ADMIN_PASSWORD_FILE` | Datei, die das Admin-Passwort enthält | – |
 | `ADMIN_PASSWORD` | alternativ das Passwort selbst (nur zum Testen) | – |
-| `PUBLIC_URL` | Adresse, unter der andere Geräte die Anwendung erreichen, z. B. `http://192.168.178.20:8080`. Sie erscheint im QR-Code. Ohne Angabe verwendet das Backend die im Browser aufgerufene Adresse. | – |
+| `PUBLIC_URL` | Adresse, unter der andere Geräte die Anwendung erreichen, z. B. `http://<IP-Adresse>:8080`. Sie erscheint im QR-Code. Ohne Angabe verwendet das Backend die im Browser aufgerufene Adresse. | – |
 | `PORT` | Port des Backends | `8000` |
 
 Ohne Admin-Passwort beendet sich das Backend beim Start mit einer Fehlermeldung. Das Passwort wird zum Anlegen von Abstimmungen benötigt.
 
 Jede Antwort des Backends enthält im Header `X-Instance` den Hostnamen der Instanz, die sie erzeugt hat. Die Webseiten zeigen ihn unten an.
-
 ### Redis
 
 Das Backend speichert alle Daten in Redis und verteilt neue Stimmen über Redis Pub/Sub an alle laufenden Backend-Instanzen. Das Backend selbst speichert keine Daten.
