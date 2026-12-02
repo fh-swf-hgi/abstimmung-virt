@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ergebnis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="result">
+    <div class="card">
+      <h1 id="question" class="question">Wird geladen …</h1>
+      <div id="bars"></div>
+      <p><strong id="total"></strong></p>
+      <p id="live" class="muted"></p>
+    </div>
+    <div class="card qr">
+      <img id="qr" alt="QR-Code zur Abstimmung">
+      <p>Zum Abstimmen QR-Code scannen oder aufrufen:</p>
+      <p class="url"><a id="url"></a></p>
+      <div id="localhost" class="hint" hidden>
+        Der QR-Code zeigt auf <em>localhost</em> und ist von anderen Geräten aus nicht erreichbar.
+        Legen Sie die öffentliche Adresse mit <code>PUBLIC_URL</code> fest.
+      </div>
+    </div>
+  </div>
+  <p><a href="index.html">Zur Übersicht</a></p>
+  <footer id="instance"></footer>
+</main>
+
+<script src="app.js"></script>
+<script>
+  const pollId = param("id");
+
+  async function init() {
+    try {
+      const [poll, info] = await Promise.all([api(`/polls/${pollId}`), api("/info")]);
+      document.title = poll.question;
+      document.getElementById("question").textContent = poll.question;
+      renderBars(document.getElementById("bars"), poll);
+
+      const url = `${info.public_url}/vote.html?id=${pollId}`;
+      const link = document.getElementById("url");
+      link.href = url;
+      link.textContent = url;
+      document.getElementById("qr").src = `/api/polls/${pollId}/qr.svg`;
+      document.getElementById("localhost").hidden =
+        !/\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(info.public_url);
+
+      subscribe(pollId, (p) => renderBars(document.getElementById("bars"), p));
+    } catch (e) {
+      document.getElementById("question").textContent = e.message;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

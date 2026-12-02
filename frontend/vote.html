@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abstimmen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="question">Wird geladen …</h1>
+    <div id="options" class="options"></div>
+    <p id="message" class="error"></p>
+  </div>
+
+  <div class="card" id="results" hidden>
+    <h2>Aktuelles Ergebnis <span id="total" class="muted"></span></h2>
+    <div id="bars"></div>
+    <p id="live" class="muted"></p>
+  </div>
+
+  <footer id="instance"></footer>
+</main>
+
+<script src="app.js"></script>
+<script>
+  const pollId = param("id");
+  const votedKey = `voted:${pollId}`;
+
+  function showResults() {
+    document.getElementById("options").querySelectorAll("button").forEach((b) => (b.disabled = true));
+    document.getElementById("results").hidden = false;
+    subscribe(pollId, (poll) => renderBars(document.getElementById("bars"), poll));
+  }
+
+  async function castVote(option) {
+    const message = document.getElementById("message");
+    try {
+      await api(`/polls/${pollId}/vote`, {
+        method: "POST",
+        body: JSON.stringify({ option, voter: voterId() }),
+      });
+      message.className = "muted";
+      message.textContent = "Danke, Ihre Stimme wurde gezählt.";
+    } catch (e) {
+      message.textContent = e.message;
+    }
+    localStorage.setItem(votedKey, "1");
+    showResults();
+  }
+
+  async function init() {
+    try {
+      const poll = await api(`/polls/${pollId}`);
+      document.title = poll.question;
+      document.getElementById("question").textContent = poll.question;
+      document.getElementById("options").innerHTML = poll.options
+        .map((o, i) => `<button data-option="${i}">${escapeHtml(o)}</button>`)
+        .join("");
+      document.querySelectorAll("[data-option]").forEach((b) =>
+        b.addEventListener("click", () => castVote(Number(b.dataset.option))));
+      if (localStorage.getItem(votedKey)) showResults();
+    } catch (e) {
+      document.getElementById("question").textContent = e.message;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+:root {
+  --accent: #00599c;
+  --bg: #f4f6f8;
+  --text: #1d2a35;
+  --muted: #5f6b76;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 16px; }
+h2 { font-size: 1.2rem; margin: 24px 0 8px; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  margin-bottom: 16px;
+}
+
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+
+input, textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid #c8d0d8;
+  border-radius: 8px;
+}
+
+button, .button {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin-top: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:disabled { opacity: 0.5; cursor: default; }
+
+.options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 1.1rem;
+  padding: 16px;
+}
+
+.bar { margin: 12px 0; }
+.bar-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.bar-track { background: #e3e8ed; border-radius: 6px; height: 28px; overflow: hidden; }
+.bar-fill { background: var(--accent); height: 100%; transition: width 0.4s ease; }
+
+.result { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; }
+.result .question { font-size: 2rem; }
+.qr img { width: 100%; background: #fff; border-radius: 12px; padding: 12px; }
+.qr .url { word-break: break-all; font-size: 0.9rem; color: var(--muted); }
+
+.hint { background: #fff4d6; border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.error { color: #b00020; }
+.muted, footer { color: var(--muted); font-size: 0.9rem; }
+footer { margin-top: 24px; }
+
+ul.polls { list-style: none; padding: 0; margin: 0; }
+ul.polls li { padding: 8px 0; border-bottom: 1px solid #e3e8ed; }
+
+@media (max-width: 700px) {
+  .result { grid-template-columns: 1fr; }
+  .result .question { font-size: 1.5rem; }
+}

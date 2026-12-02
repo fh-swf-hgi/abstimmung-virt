@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live-Abstimmung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Live-Abstimmung</h1>
+
+  <div class="card">
+    <h2>Neue Abstimmung</h2>
+    <form id="create">
+      <label for="question">Frage</label>
+      <input id="question" required maxlength="200" placeholder="Welches Thema sollen wir vertiefen?">
+      <label for="options">Antworten (eine pro Zeile, 2 bis 8)</label>
+      <textarea id="options" rows="4" required placeholder="Docker&#10;Podman&#10;Kubernetes"></textarea>
+      <label for="password">Admin-Passwort</label>
+      <input id="password" type="password" required>
+      <button type="submit">Abstimmung starten</button>
+      <p id="message" class="error"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Letzte Abstimmungen</h2>
+    <ul id="polls" class="polls"><li class="muted">Wird geladen …</li></ul>
+  </div>
+
+  <footer id="instance"></footer>
+</main>
+
+<script src="app.js"></script>
+<script>
+  async function loadPolls() {
+    const list = document.getElementById("polls");
+    try {
+      const polls = await api("/polls");
+      list.innerHTML = polls.length
+        ? polls.map((p) => `<li><a href="result.html?id=${p.id}">${escapeHtml(p.question)}</a>
+            <span class="muted">(${p.total} Stimmen)</span></li>`).join("")
+        : '<li class="muted">Noch keine Abstimmungen.</li>';
+    } catch (e) {
+      list.innerHTML = `<li class="error">${escapeHtml(e.message)}</li>`;
+    }
+  }
+
+  document.getElementById("create").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("message");
+    message.textContent = "";
+    try {
+      const { id } = await api("/polls", {
+        method: "POST",
+        body: JSON.stringify({
+          question: document.getElementById("question").value,
+          options: document.getElementById("options").value.split("\n").filter((o) => o.trim()),
+          password: document.getElementById("password").value,
+        }),
+      });
+      location.href = `result.html?id=${id}`;
+    } catch (e) {
+      message.textContent = e.message;
+    }
+  });
+
+  loadPolls();
+</script>
+</body>
+</html>

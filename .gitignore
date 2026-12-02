@@ -1,0 +1,15 @@
+# Von den Studierenden zu erstellen (Musterlösung nur lokal)
+compose.yaml
+compose.*.yaml
+.env
+admin_pw.txt
+**/Dockerfile
+**/Containerfile
+**/.dockerignore
+**/.containerignore
+LOESUNG.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
