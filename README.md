@@ -22,7 +22,7 @@ Der Webserver ist nginx. Er liefert die Webseiten aus und leitet Anfragen an das
 
 | Angabe | Wert |
 |---|---|
-| Basis-Image | `docker.io/nginx/nginx:alpine` |
+| Basis-Image | `docker.io/library/nginx:alpine` |
 | Webseiten | `index.html`, `vote.html`, `result.html`, `app.js`, `style.css` gehören nach `/usr/share/nginx/html/` |
 | Konfiguration | `nginx.conf` ersetzt die Standardkonfiguration `/etc/nginx/conf.d/default.conf` |
 | Port | `8080` |
